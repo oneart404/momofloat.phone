@@ -169,6 +169,12 @@ function SplashScreen({ ready = false, onEnter }: { ready?: boolean; onEnter?: (
               >
                 <ArrowRight size={18} strokeWidth={1.8} />
               </button>
+              <a
+                className="absolute bottom-2 left-1/2 z-[6] -translate-x-1/2 rounded bg-white px-3 py-1 text-xs text-blue-800 underline"
+                href="https://github.com/oneart404/momofloat.phone"
+              >
+                获取本版本源代码
+              </a>
             </div>
           </div>
         </div>
