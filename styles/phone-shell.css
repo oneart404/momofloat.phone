@@ -1088,6 +1088,11 @@
     --phone-screen-height: 100lvh;
   }
 
+  /* Leave space for Netlify's floating badge below the phone's controls. */
+  :root:has(iframe#nl-badge-frame) {
+    --phone-screen-height: calc(100dvh - 64px);
+  }
+
   html,
   body {
     overflow: hidden;
