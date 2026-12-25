@@ -212,7 +212,19 @@ export function ImageGenerationSettings() {
         if (openaiPresets.length <= 1) return;
         const next = openaiPresets.filter(preset => preset.id !== activeOpenAiPresetId);
         const active = next[0];
-        persist({ ...settings, openaiPresets: next, activeOpenAiPresetId: active.id, requestMode: active.requestMode, apiKey: active.apiKey, baseUrl: active.baseUrl, model: active.model, size: active.size, quality: active.quality, extraPrompt: active.extraPrompt });
+        persist({
+            ...settings,
+            openaiPresets: next,
+            activeOpenAiPresetId: active.id,
+            referenceOpenAiPresetId: settings.referenceOpenAiPresetId === activeOpenAiPresetId ? undefined : settings.referenceOpenAiPresetId,
+            requestMode: active.requestMode,
+            apiKey: active.apiKey,
+            baseUrl: active.baseUrl,
+            model: active.model,
+            size: active.size,
+            quality: active.quality,
+            extraPrompt: active.extraPrompt,
+        });
     }, [activeOpenAiPresetId, openaiPresets, persist, settings]);
 
     const selectOpenAiPreset = useCallback((id: string) => {
@@ -784,6 +796,16 @@ export function ImageGenerationSettings() {
                                     <Input type="text" value={activeOpenAiPreset.name} onChange={(event) => updateOpenAiPreset({ name: event.target.value })} placeholder="未命名预设" />
                                 </div>
                             </div>
+                            <label className="flex flex-col gap-1">
+                                <span className="menu-desc ml-1">参考图专用预设</span>
+                                <Select
+                                    value={settings.referenceOpenAiPresetId || ""}
+                                    onChange={(event) => persist({ ...settings, referenceOpenAiPresetId: event.target.value || undefined })}
+                                >
+                                    <option value="">跟随当前生图方案</option>
+                                    {openaiPresets.map(preset => <option key={preset.id} value={preset.id}>{preset.name.trim() || "未命名预设"}</option>)}
+                                </Select>
+                            </label>
                         </div>
 
                         <div className="flex flex-col gap-1">
