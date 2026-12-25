@@ -240,6 +240,7 @@ export type ImageGenerationSettings = {
     extraPrompt: string;
     openaiPresets?: OpenAiImagePreset[];
     activeOpenAiPresetId?: string;
+    referenceOpenAiPresetId?: string;
     // NovelAI 模式配置
     novelai?: NovelAiSettings;
     characterReferences: Record<string, {

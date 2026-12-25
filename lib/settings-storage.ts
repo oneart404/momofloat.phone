@@ -833,6 +833,7 @@ function normalizeImageGenerationSettings(settings: Partial<ImageGenerationSetti
         extraPrompt: activeOpenAiPreset.extraPrompt,
         openaiPresets,
         activeOpenAiPresetId,
+        referenceOpenAiPresetId: openaiPresets.find(preset => preset.id === settings?.referenceOpenAiPresetId)?.id,
         novelai,
         characterReferences: refs,
         imageHosting: {

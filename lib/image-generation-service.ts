@@ -803,12 +803,6 @@ export async function generateImageFromConfiguredApi(params: {
     };
   }
 
-  // OpenAI 兼容模式：使用当前激活预设（旧配置由存储层迁移后仍保持兼容）
-  const openaiPreset = settings.openaiPresets?.find(preset => preset.id === settings.activeOpenAiPresetId)
-    || settings.openaiPresets?.[0];
-  const openaiSettings = openaiPreset ? { ...settings, ...openaiPreset } : settings;
-  if (!openaiSettings.apiKey.trim() || !openaiSettings.baseUrl.trim() || !openaiSettings.model.trim()) return null;
-
   const reference = params.characterId ? settings.characterReferences?.[params.characterId] : undefined;
   // 「非自拍不使用参考图」开关已从生图设置页删除：参考图启用后始终参与生成
   const shouldUseReference = Boolean(
@@ -824,6 +818,20 @@ export async function generateImageFromConfiguredApi(params: {
     ? await normalizeReferenceImageForEdit(rawReferenceImageDataUrl, reference?.faceCrop)
     : null;
   throwIfAborted(params.signal);
+
+  const referencePresetId = !params.settings && shouldUseReference ? settings.referenceOpenAiPresetId : undefined;
+  if (referencePresetId && !referenceImageDataUrl) {
+    throw new Error("读取角色参考图失败，请在角色专属生图设定中重新上传参考图。");
+  }
+  const openaiPreset = settings.openaiPresets?.find(
+    preset => preset.id === (referencePresetId || settings.activeOpenAiPresetId),
+  ) || (referencePresetId ? undefined : settings.openaiPresets?.[0]);
+  const openaiSettings = openaiPreset ? { ...settings, ...openaiPreset } : settings;
+  if (referencePresetId && (!openaiPreset?.apiKey.trim() || !openaiPreset.baseUrl.trim() || !openaiPreset.model.trim())) {
+    throw new Error("参考图专用预设不完整，请检查 API Key、Base URL 和模型名。");
+  }
+  if (!openaiSettings.apiKey.trim() || !openaiSettings.baseUrl.trim() || !openaiSettings.model.trim()) return null;
+
   const characterPrompt = reference?.featurePrompt?.trim() || "";
   const prompt = mergePrompt(
     characterPrompt ? `${description}\n\n【角色固定外观】${characterPrompt}` : description,
