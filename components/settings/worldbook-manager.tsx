@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useContext, useCallback } from "react";
-import { Plus, BookOpen, Trash2, Upload, Download, ChevronLeft, AlertCircle, Maximize2, Replace } from "lucide-react";
+import { Plus, BookOpen, Trash2, Upload, Download, ChevronLeft, AlertCircle, Maximize2, Replace, Copy } from "lucide-react";
 import {
     loadWorldBooks,
     saveWorldBooks,
@@ -26,6 +26,7 @@ export function WorldBookManager({ isActive = true }: { isActive?: boolean } = {
     const [isLoaded, setIsLoaded] = useState(false);
     const [expandUid, setExpandUid] = useState<string | null>(null);
     const [importError, setImportError] = useState<string | null>(null);
+    const [copyResult, setCopyResult] = useState<{ bookId: string; manualJson?: string } | null>(null);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -319,6 +320,16 @@ export function WorldBookManager({ isActive = true }: { isActive?: boolean } = {
         await downloadFile(blob, `${book.name || "worldbook"}.json`);
     };
 
+    const handleCopy = async (book: WorldBookConfig) => {
+        const json = JSON.stringify(book, null, 2);
+        try {
+            await navigator.clipboard.writeText(json);
+            setCopyResult({ bookId: book.id });
+        } catch {
+            setCopyResult({ bookId: book.id, manualJson: json });
+        }
+    };
+
     // --- Entry Level Operations ---
     const activeBook = books.find(b => b.id === activeBookId);
 
@@ -534,7 +545,7 @@ export function WorldBookManager({ isActive = true }: { isActive?: boolean } = {
                     {/* Detail View — matches preset-manager layout */}
                     {activeBook && (
                         <div className="flex flex-col gap-4 pb-6">
-                            <div className="flex justify-center gap-2">
+                            <div className="flex flex-wrap justify-center gap-2">
                                 <button
                                     type="button"
                                     onClick={() => handleExport(activeBook)}
@@ -545,6 +556,14 @@ export function WorldBookManager({ isActive = true }: { isActive?: boolean } = {
                                 </button>
                                 <button
                                     type="button"
+                                    onClick={() => void handleCopy(activeBook)}
+                                    className="ui-btn ui-btn-soft-action inline-flex min-h-10 items-center gap-1.5 px-4 text-xs font-bold"
+                                >
+                                    <Copy size={15} aria-hidden="true" />
+                                    复制世界书 JSON
+                                </button>
+                                <button
+                                    type="button"
                                     onClick={() => setConfirmDeleteTarget({ type: 'book', id: activeBook.id })}
                                     className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[20px] border border-black/10 bg-white px-4 text-xs font-bold text-[var(--c-danger)] shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95"
                                 >
@@ -552,6 +571,16 @@ export function WorldBookManager({ isActive = true }: { isActive?: boolean } = {
                                     <span>删除世界书</span>
                                 </button>
                             </div>
+                            {copyResult?.bookId === activeBook.id && (
+                                copyResult.manualJson === undefined ? (
+                                    <p role="status" className="menu-desc text-center">世界书 JSON 已复制。</p>
+                                ) : (
+                                    <label className="flex flex-col gap-2">
+                                        <span className="menu-desc">请长按下方文本，再点「全选 → 复制」。</span>
+                                        <textarea readOnly value={copyResult.manualJson} rows={8} className="ui-input w-full font-mono text-xs" />
+                                    </label>
+                                )
+                            )}
 
                             <h2 className="mx-2 mb-0 mt-2 ts-20 font-bold leading-none text-black">Worldbook Info</h2>
                             <div className="ui-entry-card" style={{ cursor: "default" }}>
