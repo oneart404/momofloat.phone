@@ -2477,12 +2477,13 @@ function isBeforeStateCutoff(
 /** Scan all direct and group chat messages for a character's latest stateValues. */
 export function getLatestCharacterStateValues(
     characterId: string,
-    options?: { before?: Pick<ChatMessage, "createdAt" | "id"> },
+    options?: { before?: Pick<ChatMessage, "createdAt" | "id">; sessionId?: string },
 ): StateValue[] {
     if (!characterId) return [];
     const sessionsById = new Map(loadChatSessions().map(session => [session.id, session]));
     const candidates = _loadAllMessages()
         .filter(msg => {
+            if (options?.sessionId && msg.sessionId !== options.sessionId) return false;
             if (!isBeforeStateCutoff(msg, options?.before)) return false;
             return getStateOwnerCharacterId(msg, sessionsById) === characterId;
         })

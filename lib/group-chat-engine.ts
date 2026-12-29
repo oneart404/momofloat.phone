@@ -64,11 +64,9 @@ import {
     resolveStatusRegionComposition,
     resolveStatusRegionFullExample,
 } from "./chat-status-region";
-import { loadMemoryConfig, incrementEventCounter } from "./memory-storage";
-import { retrieveCoreMemoriesForPrompt, retrieveMemoriesForPrompt } from "./memory-service";
-import { formatCoreMemories, formatLongTermMemories } from "./memory-injector";
+import { incrementEventCounter } from "./memory-storage";
 import { maybeRunSummarization } from "./memory-summarizer";
-import { prepareShortTermContext, prepareGroupShortTermContext } from "./short-term-assembler";
+import { prepareGroupShortTermContext } from "./short-term-assembler";
 import { parseActionTags, dispatchActions } from "./action-parser";
 import { getCustomStickerExample, loadCustomStickers } from "./custom-sticker-storage";
 import { formatCustomAppChatDirectivesForPrompt } from "./custom-app-chat-directives";
@@ -329,12 +327,11 @@ async function buildGroupChatPromptMessages(
         : baseAppTags;
     const isOfflineMode = activeAppTags.includes("offline");
 
-    const memConfig = loadMemoryConfig();
     const allWorldBooks = loadWorldBooks();
 
     const now = new Date();
     const memberTimeContexts: Record<string, ReturnType<typeof buildCharacterTimeContext>> = {};
-    const memberDataPromises = participantIds.map(async (charId): Promise<GroupMemberData | null> => {
+    const memberResults = participantIds.map((charId): GroupMemberData | null => {
         const character = charMap.get(charId);
         if (!character) return null;
         const memberTimeContext = buildCharacterTimeContext(character.timeZone, now);
@@ -345,33 +342,17 @@ async function buildGroupChatPromptMessages(
         const worldBooks = promptProfile?.enableWorldBooks === false
             ? []
             : (charSlot.worldBookIds || []).map(id => allWorldBooks.find(w => w.id === id)).filter(Boolean) as typeof allWorldBooks;
-        const { wbActivationContext } = prepareShortTermContext(charId, "group_chat", {
-            userName,
-            excludeGroupSessionId: isOfflineMode ? undefined : session.id,
-            excludeOfflineSessionId: options?.excludeOfflineSessionId,
-            promptTimestampOptions: getPromptTimestampOptionsForTimeContext(memberTimeContext),
-        });
-        let coreMemories = "", longTermMemories = "";
-        try {
-            const [coreResults, results] = await Promise.all([
-                retrieveCoreMemoriesForPrompt(charId, memConfig),
-                retrieveMemoriesForPrompt(charId, wbActivationContext, memConfig),
-            ]);
-            coreMemories = formatCoreMemories(coreResults);
-            longTermMemories = formatLongTermMemories(results);
-        } catch { /* ignore */ }
+        // Saved character summaries can mix private and group conversations.
+        // Keep them in the character's own chat rather than the shared prompt.
         return {
             character,
             worldBooks,
             scheduleSummary,
             currentSchedule,
-            coreMemories,
-            longTermMemories,
-            currentStateValues: getLatestCharacterStateValues(charId),
+            currentStateValues: getLatestCharacterStateValues(charId, { sessionId: session.id }),
         };
     });
 
-    const memberResults = await Promise.all(memberDataPromises);
     const members = memberResults.filter(Boolean) as GroupMemberData[];
     if (members.length === 0) throw new ChatEngineError("No valid group members found.");
 

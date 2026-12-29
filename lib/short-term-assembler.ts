@@ -1209,6 +1209,12 @@ export function prepareGroupShortTermContext(
         });
         timeline = filterTimelineByAllowedSources(timeline, allowed);
         for (const entry of timeline) {
+            // Group replies share one prompt across all members. Never pass direct
+            // chat history or private offline projections into that prompt.
+            if (entry.sourceApp === "chat" && entry.sourceDetail !== "group"
+                && !(isChatOfflineEntry(entry) && entry.groupSessionId)) {
+                continue;
+            }
             if (entry.sourceApp === "chat" && entry.sourceDetail === "group" && entry.groupSessionId === options?.excludeGroupSessionId) {
                 continue;
             }
@@ -1301,19 +1307,9 @@ export function prepareGroupShortTermContext(
         raw.push({ tag: "recent_group_chat", order: FEATURE_ORDER.group_chat, entries: groupChatEntries });
     }
 
-    const directChatEntries = timeline.filter(e => e.sourceApp === "chat" && e.sourceDetail === "direct");
-    if (directChatEntries.length > 0) {
-        raw.push({ tag: "recent_chat", order: FEATURE_ORDER.chat, entries: directChatEntries });
-    }
-
     const offlineGroupChatEntries = timeline.filter(e => isChatOfflineEntry(e) && e.groupSessionId);
     if (offlineGroupChatEntries.length > 0) {
         raw.push({ tag: "recent_group_chat", order: FEATURE_ORDER.group_chat, entries: offlineGroupChatEntries });
-    }
-
-    const offlineDirectChatEntries = timeline.filter(e => isChatOfflineEntry(e) && !e.groupSessionId);
-    if (offlineDirectChatEntries.length > 0) {
-        raw.push({ tag: "recent_chat", order: FEATURE_ORDER.chat, entries: offlineDirectChatEntries });
     }
 
     type PoolItem =
