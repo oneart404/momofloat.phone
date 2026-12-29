@@ -7253,3 +7253,97 @@
   background: currentColor;
   animation: chat-stream-cursor-blink 1s steps(2, start) infinite;
 }
+
+/* Chat surfaces use the selected Float theme and a muted teal accent. */
+.chat-app {
+  --chat-messenger-line: color-mix(in srgb, var(--c-text-title) 11%, transparent);
+  --chat-messenger-accent: color-mix(in srgb, var(--c-text-title) 62%, #30a995);
+  --chat-messenger-tint: color-mix(in srgb, var(--c-card) 80%, #41af9b);
+}
+
+:where(.chat-app) .chat-search-bar {
+  padding: 9px 12px;
+  border: 1px solid var(--chat-messenger-line);
+  border-radius: 10px;
+}
+
+:where(.chat-app) .chat-list-tabs {
+  min-height: 46px;
+  gap: 6px;
+  padding-block: 4px 8px;
+}
+
+:where(.chat-app) .chat-list-tab {
+  border-radius: 7px;
+  font-size: calc(13px * var(--app-text-scale, 1));
+}
+
+:where(.chat-app) .chat-list-tab.active {
+  background: var(--chat-messenger-tint);
+  color: var(--c-text-title);
+}
+
+:where(.chat-app .chat-main-content) .minimal-list-item {
+  position: relative;
+  gap: 12px;
+  min-height: 66px;
+  padding-block: 9px;
+}
+
+:where(.chat-app .chat-main-content) .minimal-list-item + .minimal-list-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 80px;
+  right: 20px;
+  border-top: 1px solid var(--chat-messenger-line);
+  pointer-events: none;
+}
+
+:where(.chat-app .chat-main-content) .minimal-list-item:active {
+  transform: none;
+}
+
+:where(.chat-app .chat-main-content) .minimal-avatar-wrapper,
+:where(.chat-app .chat-main-content) .minimal-avatar-wrapper > :is(img, .rounded-full),
+:where(.chat-app .chat-room-wrapper) .chat-msg-avatar.rounded-\[20px\],
+:where(.chat-app .chat-room-wrapper) .chat-msg-avatar > .rounded-\[20px\] {
+  border-radius: 9px;
+}
+
+:where(.chat-app) .chat-tab-bar {
+  background: var(--c-card);
+  border-top-color: var(--chat-messenger-line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+:where(.chat-app) .chat-tab {
+  font-size: calc(11px * var(--app-text-scale, 1));
+}
+
+:where(.chat-app) .chat-tab-active {
+  color: var(--chat-messenger-accent);
+  font-weight: 650;
+}
+
+:where(.chat-app .chat-room-wrapper) .chat-input-bar {
+  background: color-mix(in srgb, var(--c-card) 94%, transparent);
+  border-top: 1px solid var(--chat-messenger-line);
+}
+
+:where(.chat-app .chat-room-wrapper) .chat-input-bar .chat-input-textarea {
+  background: var(--c-card);
+  border-radius: 10px;
+}
+
+:where(.chat-app .chat-room-wrapper) .chat-bubble-role-user:not(:where(.chat-bubble-media)) {
+  background: var(--chat-messenger-tint);
+  color: var(--c-text-title);
+  --chat-bubble-shadow: none;
+}
+
+:where(.chat-app .chat-room-wrapper) .chat-bubble-role-assistant:not(:where(.chat-bubble-media)) {
+  --chat-bubble-shadow: none;
+}
